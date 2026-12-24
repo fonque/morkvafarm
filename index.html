@@ -159,9 +159,10 @@
       .carousel { margin-top: 36px; }
       .gallery { gap: 10px; }
       .gallery img { flex-basis: 72%; width: 72%; }
-      .nav { width: 44px; height: 44px; }
-      .prev { left: 22px; }
-      .next { right: 22px; }
+    }
+    /* сенсорний екран: гортаємо пальцем, стрілки не потрібні */
+    @media (pointer: coarse) {
+      .nav { display: none; }
     }
 
     .grows {
