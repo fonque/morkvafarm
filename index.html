@@ -120,6 +120,7 @@
     }
     .gallery img {
       width: 100%;
+      height: auto;
       aspect-ratio: 3 / 4;
       object-fit: cover;
       border-radius: 14px;
@@ -189,11 +190,41 @@
   </main>
 
   <section class="gallery" aria-label="Фото з ферми">
-    <img src="img/carrot.webp" alt="Кольорова молода морква" loading="lazy">
-    <img src="img/salad.webp" alt="Листя шпинату" loading="lazy">
-    <img src="img/babymix.webp" alt="Бебі-мікс салатів" loading="lazy">
-    <img src="img/pumpkin.webp" alt="Гарбуз спагеті" loading="lazy">
+    <img src="img/farm/farm-15.jpg" alt="Пучок кольорової моркви" width="750" height="1000" loading="lazy">
+    <img src="img/farm/farm-07.jpg" alt="Салатна зелень у теплиці" width="750" height="1000" loading="lazy">
+    <img src="img/farm/farm-02.jpg" alt="Удвох на полі з урожаєм" width="750" height="1000" loading="lazy">
+    <img src="img/farm/farm-11.jpg" alt="Пак-чой у розрізі" width="750" height="1000" loading="lazy">
   </section>
+  <script>
+    // Щоразу показуємо 4 випадкові фото з img/farm. Нове фото: додайте файл і рядок сюди.
+    (function () {
+      var photos = [
+        ["farm-01.jpg", "Робота на грядках, поруч собака"],
+        ["farm-02.jpg", "Удвох на полі з урожаєм"],
+        ["farm-03.jpg", "Теплиці та робота на полі"],
+        ["farm-04.jpg", "Біла ріпка у руці"],
+        ["farm-05.jpg", "Рядки сходів під осіннім сонцем"],
+        ["farm-06.jpg", "Молода кольорова морква"],
+        ["farm-07.jpg", "Салатна зелень у теплиці"],
+        ["farm-08.jpg", "Збір червоної зелені"],
+        ["farm-09.jpg", "Посів насіння в касети"],
+        ["farm-10.jpg", "Розсада в касетах"],
+        ["farm-11.jpg", "Пак-чой у розрізі"],
+        ["farm-12.jpg", "Веселий день у теплиці серед зелені"],
+        ["farm-13.jpg", "Збір кучерявої капусти кейл"],
+        ["farm-14.jpg", "Ящики зі свіжою морквою"],
+        ["farm-15.jpg", "Пучок кольорової моркви"],
+        ["farm-16.jpg", "Висаджування розсади в теплиці"],
+        ["farm-17.jpg", "Салат у розрізі"],
+        ["farm-18.jpg", "Селфі на свіжозасіяному полі"]
+      ];
+      document.querySelectorAll('.gallery img').forEach(function (img) {
+        var p = photos.splice(Math.floor(Math.random() * photos.length), 1)[0];
+        img.alt = p[1];
+        img.src = 'img/farm/' + p[0];
+      });
+    })();
+  </script>
 
   <p class="grows">Сезонно вирощуємо: мікрогрін · салати · овочі · їстівні квіти</p>
 
