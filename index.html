@@ -110,23 +110,58 @@
     .cta:hover { background: #c95f1d; transform: translateY(-1px); }
     .cta svg { width: 20px; height: 20px; }
 
-    .gallery {
+    .carousel {
+      position: relative;
       max-width: 1200px;
       margin: 56px auto 0;
-      padding: 0 16px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
     }
+    .gallery {
+      display: flex;
+      gap: 14px;
+      padding: 0 16px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding: 0 16px;
+      scrollbar-width: none;
+    }
+    .gallery::-webkit-scrollbar { display: none; }
     .gallery img {
-      width: 100%;
+      flex: 0 0 calc((100% - 42px) / 4);
+      width: calc((100% - 42px) / 4);
       height: auto;
       aspect-ratio: 3 / 4;
       object-fit: cover;
       border-radius: 14px;
+      background: #e9e2d8;
+      scroll-snap-align: start;
     }
+    .nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 48px;
+      height: 48px;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .92);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .2);
+      color: #2b2b2b;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .nav[hidden] { display: none; }
+    .nav:hover { background: #fff; }
+    .nav svg { width: 22px; height: 22px; }
+    .prev { left: 26px; }
+    .next { right: 26px; }
     @media (max-width: 720px) {
-      .gallery { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 36px; }
+      .carousel { margin-top: 36px; }
+      .gallery { gap: 10px; }
+      .gallery img { flex-basis: 72%; width: 72%; }
+      .nav { width: 44px; height: 44px; }
+      .prev { left: 22px; }
+      .next { right: 22px; }
     }
 
     .grows {
@@ -189,14 +224,18 @@
     </a>
   </main>
 
-  <section class="gallery" aria-label="Фото з ферми">
-    <img src="img/farm/farm-15.jpg" alt="Пучок кольорової моркви" width="750" height="1000" loading="lazy">
-    <img src="img/farm/farm-07.jpg" alt="Салатна зелень у теплиці" width="750" height="1000" loading="lazy">
-    <img src="img/farm/farm-02.jpg" alt="Удвох на полі з урожаєм" width="750" height="1000" loading="lazy">
-    <img src="img/farm/farm-11.jpg" alt="Пак-чой у розрізі" width="750" height="1000" loading="lazy">
+  <section class="carousel" aria-label="Фото з ферми">
+    <div class="gallery" tabindex="0" role="group" aria-label="Стрічка фото">
+      <img src="img/farm/farm-15.jpg" alt="Пучок кольорової моркви" width="750" height="1000" loading="lazy">
+      <img src="img/farm/farm-07.jpg" alt="Салатна зелень у теплиці" width="750" height="1000" loading="lazy">
+      <img src="img/farm/farm-02.jpg" alt="Удвох на полі з урожаєм" width="750" height="1000" loading="lazy">
+      <img src="img/farm/farm-11.jpg" alt="Пак-чой у розрізі" width="750" height="1000" loading="lazy">
+    </div>
+    <button class="nav prev" type="button" aria-label="Попередні фото" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="nav next" type="button" aria-label="Наступні фото" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   </section>
   <script>
-    // Щоразу показуємо 4 випадкові фото з img/farm. Нове фото: додайте файл і рядок сюди.
+    // Карусель з усіх фото img/farm, щоразу у випадковому порядку. Нове фото: додайте файл і рядок сюди.
     (function () {
       var photos = [
         ["farm-01.jpg", "Робота на грядках, поруч собака"],
@@ -219,11 +258,42 @@
         ["farm-18.jpg", "Селфі на свіжозасіяному полі"],
         ["farm-19.jpg", "Учотирьох біля томатів у теплиці"]
       ];
-      document.querySelectorAll('.gallery img').forEach(function (img) {
+      var gallery = document.querySelector('.gallery');
+      var prev = document.querySelector('.prev'), next = document.querySelector('.next');
+      gallery.textContent = '';
+      while (photos.length) {
         var p = photos.splice(Math.floor(Math.random() * photos.length), 1)[0];
+        var img = document.createElement('img');
+        img.loading = 'lazy';
+        img.width = 750;
+        img.height = 1000;
         img.alt = p[1];
         img.src = 'img/farm/' + p[0];
-      });
+        gallery.appendChild(img);
+      }
+      function update() {
+        prev.hidden = gallery.scrollLeft < 5;
+        next.hidden = gallery.scrollLeft > gallery.scrollWidth - gallery.clientWidth - 5;
+      }
+      var target = null, timer; // куди вже гортаємо, щоб швидкі натискання не губилися
+      function move(dir) {
+        var a = gallery.children[0], step = gallery.children[1].offsetLeft - a.offsetLeft;
+        var count = Math.max(1, Math.floor((gallery.clientWidth - 32 + step - a.offsetWidth + 1) / step));
+        var from = target === null ? Math.round(gallery.scrollLeft / step) : target;
+        target = Math.max(0, Math.min(gallery.children.length - count, from + dir * count));
+        var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        gallery.scrollTo({ left: target * step, behavior: calm ? 'auto' : 'smooth' });
+        settle();
+      }
+      function settle() {
+        clearTimeout(timer);
+        timer = setTimeout(function () { target = null; }, 250);
+      }
+      prev.onclick = function () { move(-1); };
+      next.onclick = function () { move(1); };
+      gallery.addEventListener('scroll', function () { update(); settle(); }, { passive: true });
+      addEventListener('resize', update);
+      update();
     })();
   </script>
 
